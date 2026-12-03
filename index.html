@@ -112,18 +112,7 @@
         </div>
     </div>
 
-    <!-- Control flotante superior -->
-    <div id="topControlsBar" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2 transition-opacity duration-300">
-        <button id="togglePanelBtn" title="Personalizar regalo"
-            class="flex items-center gap-2 rounded-full bg-sky-500/25 hover:bg-sky-500/35 active:scale-95 backdrop-blur-md border border-sky-400/40 px-4 py-2 text-xs sm:text-sm font-medium text-sky-100 transition shadow-[0_0_20px_rgba(56,189,248,0.25)]">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-            </svg>
-            <span id="togglePanelText">Personalizar</span>
-        </button>
-    </div>
-
-    <!-- Panel lateral de personalización -->
+    <!-- Panel lateral de personalización (oculto, sin botón visible) -->
     <aside id="controlPanel"
         class="panel-transition translate-x-full opacity-0 pointer-events-none absolute top-16 sm:top-20 right-4 sm:right-6 z-30 w-[calc(100vw-2rem)] sm:w-80 overflow-y-auto rounded-2xl bg-[#071021]/90 backdrop-blur-xl border border-sky-300/15 p-5 shadow-2xl">
         
@@ -1439,8 +1428,6 @@
          */
         function setupInteractions() {
             const panel = document.getElementById('controlPanel');
-            const togglePanelBtn = document.getElementById('togglePanelBtn');
-            const togglePanelText = document.getElementById('togglePanelText');
             const closePanelBtn = document.getElementById('closePanelBtn');
             const recipientInput = document.getElementById('recipientInput');
             const messageInput = document.getElementById('messageInput');
@@ -1461,15 +1448,12 @@
                 if (open) {
                     panel.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
                     panel.classList.add('translate-x-0', 'opacity-100', 'pointer-events-auto');
-                    togglePanelText.textContent = 'Ocultar';
                 } else {
                     panel.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
                     panel.classList.remove('translate-x-0', 'opacity-100', 'pointer-events-auto');
-                    togglePanelText.textContent = 'Personalizar';
                 }
             }
 
-            togglePanelBtn.addEventListener('click', () => setPanelOpen(!isPanelOpen));
             closePanelBtn.addEventListener('click', () => setPanelOpen(false));
 
             recipientInput.value = state.recipient;
