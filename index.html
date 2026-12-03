@@ -27,53 +27,38 @@
             height: 100vh;
             height: 100dvh;
         }
-
-        /* Los controles táctiles no deben hacer zoom por doble toque */
         button, input, textarea {
             touch-action: manipulation;
         }
-
-        /* En iOS, un input con fuente < 16px provoca zoom automático al enfocar */
         @media (max-width: 640px) {
             #recipientInput, #messageInput {
                 font-size: 16px;
             }
         }
-
-        /* El panel debe poder desplazarse con el dedo aunque el canvas capture gestos */
         #controlPanel {
             max-height: calc(100vh - 6rem);
             max-height: calc(100dvh - 6rem);
             -webkit-overflow-scrolling: touch;
         }
-
-        /* Respeta la barra inferior del iPhone */
         #dedicationContainer {
             padding-bottom: env(safe-area-inset-bottom, 0px);
         }
-
         .font-dedication {
             font-family: 'Cormorant Garamond', serif;
         }
-
         .font-ascii {
             font-family: 'Fira Code', monospace;
         }
-
-        /* Cursor parpadeante para el mensaje */
         .typing-cursor::after {
             content: '│';
             animation: blink 1s step-end infinite;
             color: #38bdf8;
             margin-left: 2px;
         }
-
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
-
-        /* Personalización de scrollbar discreta */
         ::-webkit-scrollbar {
             width: 5px;
         }
@@ -84,12 +69,9 @@
             background: rgba(255, 255, 255, 0.15);
             border-radius: 10px;
         }
-
-        /* Transiciones suaves del panel */
         .panel-transition {
             transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
         }
-
         canvas {
             display: block;
             width: 100%;
@@ -99,14 +81,9 @@
     </style>
 </head>
 <body class="relative overflow-hidden bg-[#050a14]">
-
-    <!-- Lienzo principal donde se renderizan tanto las partículas como el ASCII 3D -->
     <canvas id="bouquetCanvas" class="absolute inset-0 z-0 cursor-grab active:cursor-grabbing"></canvas>
-
-    <!-- Viñeta ambiental radial sutil -->
     <div class="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(2,5,14,0.88)_100%)]"></div>
 
-    <!-- Contenedor de Dedicatoria (Parte inferior / flotante elegante) -->
     <div id="dedicationContainer" class="pointer-events-none absolute bottom-6 sm:bottom-10 left-0 right-0 z-20 flex flex-col items-center px-4 text-center transition-all duration-500">
         <div class="max-w-2xl rounded-2xl bg-[#071124]/45 backdrop-blur-md border border-sky-300/15 px-6 py-4 sm:px-8 sm:py-5 shadow-[0_8px_32px_rgba(2,6,23,0.75)]">
             <p id="recipientOutput" class="text-xs sm:text-sm tracking-[0.25em] uppercase text-sky-300/85 font-medium mb-1"></p>
@@ -117,7 +94,6 @@
         </div>
     </div>
 
-    <!-- Botones superiores flotantes (Modo Tarjeta / Controles) -->
     <div id="topControlsBar" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 flex items-center gap-2 transition-opacity duration-300">
         <button id="resetViewBtn" title="Reiniciar ángulo y zoom"
             class="flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 backdrop-blur-md border border-sky-300/20 px-3 py-2 text-xs sm:text-sm font-medium text-white/90 transition shadow-lg">
@@ -140,13 +116,11 @@
         </button>
     </div>
 
-    <!-- Botón discreto para salir del Modo Regalo (solo visible en Modo Regalo) -->
     <button id="exitGiftModeBtn"
         class="hidden fixed top-4 right-4 z-30 rounded-full bg-white/5 hover:bg-white/15 backdrop-blur-md border border-white/10 px-3 py-1.5 text-[11px] text-sky-200/60 hover:text-white transition">
         Editar tarjeta
     </button>
 
-    <!-- Panel Lateral Discreto de Personalización -->
     <aside id="controlPanel"
         class="panel-transition translate-x-full opacity-0 pointer-events-none absolute top-16 sm:top-20 right-4 sm:right-6 z-30 w-[calc(100vw-2rem)] sm:w-80 overflow-y-auto rounded-2xl bg-[#071021]/90 backdrop-blur-xl border border-sky-300/15 p-5 shadow-2xl">
         
@@ -160,7 +134,6 @@
             </button>
         </div>
 
-        <!-- 1. Destinatario y Mensaje Dedicatoria -->
         <div class="mb-4">
             <label for="recipientInput" class="block text-xs font-medium text-sky-100/80 mb-1">
                 Para (destinatario)
@@ -185,7 +158,6 @@
             </div>
         </div>
 
-        <!-- 2. Paleta de Colores -->
         <div class="mb-5">
             <span class="block text-xs font-medium text-sky-100/80 mb-2">Paleta de tonos del ramo</span>
             <div class="grid grid-cols-2 gap-2" id="paletteSelector">
@@ -208,7 +180,6 @@
             </div>
         </div>
 
-        <!-- 3. Estilo de Caracteres ASCII -->
         <div class="mb-5">
             <span class="block text-xs font-medium text-sky-100/80 mb-2">Juego de caracteres ASCII</span>
             <div class="space-y-2" id="charsetSelector">
@@ -227,7 +198,6 @@
             </div>
         </div>
 
-        <!-- 4. Densidad de Resolución & Zoom -->
         <div class="mb-5 space-y-3">
             <div>
                 <div class="flex justify-between text-xs text-white/75 mb-1">
@@ -248,7 +218,6 @@
             </div>
         </div>
 
-        <!-- Acciones finales: Modo Regalo y Copiar Enlace -->
         <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
             <button id="giftModeBtn"
                 class="w-full rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 py-2.5 text-xs font-semibold text-white shadow-lg shadow-sky-600/25 transition active:scale-[0.98]">
@@ -261,25 +230,15 @@
         </div>
     </aside>
 
-    <!-- Notificación Toast discreta (reemplaza cualquier alert) -->
     <div id="toastNotification"
         class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-4 transition-all duration-300 rounded-full bg-sky-950/85 backdrop-blur-xl border border-sky-400/30 px-5 py-2 text-xs sm:text-sm font-medium text-sky-100 shadow-2xl">
         ¡Enlace listo para compartir!
     </div>
 
     <script>
-        /**
-         * ============================================================================
-         * MOTOR DE RENDERIZADO 3D ASCII ULTRA HD DE RAMO SILVESTRE AZUL
-         * Muestreo botánico paramétrico de alta densidad, iluminación Phong de doble
-         * fuente, oclusión ambiental en pliegues y caracteres estructurales.
-         * ============================================================================
-         */
-
         const canvas = document.getElementById('bouquetCanvas');
         const ctx = canvas.getContext('2d', { alpha: false });
 
-        // Estado global de la aplicación
         const state = {
             rotX: 0.16,
             rotY: 0.0,
@@ -290,7 +249,7 @@
             autoRotate: true,
             theme: 'royalBlue',
             charset: 'classic',
-            density: 3,          // 1: Normal, 2: Alto, 3: Ultra HD (por defecto para máximo detalle)
+            density: 3,
             recipient: 'Para ti',
             message: 'Flores azules eternas, con todo mi cariño 💙',
             giftMode: false,
@@ -301,12 +260,9 @@
             initialZoom: 1.0,
             time: 0
         };
-        // Límites en code points (no en unidades UTF-16) para no partir emojis
         const MAX_MESSAGE = 95;
         const MAX_RECIPIENT = 40;
 
-        // Decodificación tolerante: URLSearchParams ya decodifica, pero se mantiene
-        // el soporte para enlaces antiguos con doble codificación. Nunca lanza.
         function safeDecode(value) {
             if (value === null || value === undefined) return '';
             try {
@@ -320,7 +276,6 @@
             return Array.from(text || '').slice(0, max).join('');
         }
 
-        // Leer parámetros de URL (?msg=...&to=...&theme=...&chars=... o &charset=...)
         function loadStateFromURL() {
             try {
                 const params = new URLSearchParams(window.location.search);
@@ -337,14 +292,12 @@
             }
         }
 
-        // Rampas extendidas de 12 niveles de luminancia para gradaciones suaves en pétalos
         const CHARSETS = {
             classic: ['.', '·', ':', '-', '~', '=', '+', '*', '#', '%', '&', '@'],
             floral:  ['.', '·', '°', '+', '*', '✧', '✽', '✾', '✿', '❁', '❀', '❃'],
             matrix:  ['.', ':', ';', '0', '1', '(', ')', '[', ']', '{', '}', '#']
         };
 
-        // Paletas cromáticas enriquecidas con sub-tonos botánicos
         const PALETTES = {
             royalBlue: {
                 peonyBase:    { dark: [8, 26, 98],    mid: [24, 88, 225],   bright: [110, 185, 255] },
@@ -420,10 +373,6 @@
             }
         };
 
-        /**
-         * Nube de puntos 3D de alta densidad (~45,000+ micro-elementos con normal real,
-         * oclusión ambiental 'ao' y carácter estructural opcional 'ch').
-         */
         let bouquetPoints = [];
 
         function buildBouquetGeometry() {
@@ -443,40 +392,29 @@
                 return [x3, y3, z2];
             }
 
-            /**
-             * 1. PEONÍA / HIBISCO AZUL PROTAGONISTA (3 CORONAS DE PÉTALOS RIZADOS)
-             * - 3 coronas concéntricas de pétalos con buena separación para silueta limpia
-             * - Venas radiales sombreadas y oclusión ambiental en la garganta
-             * - Gradiente de color real (base cobalto -> cuerpo cerúleo -> filo azul hielo)
-             * - Pistilo central + 36 filamentos de estambres con anteras doradas luminosas
-             */
             function addDetailedBluePeony(cx, cy, cz, scale, tiltX, tiltY, tiltZ, invertTone) {
                 const layers = 3;
                 for (let layer = 0; layer < layers; layer++) {
-                    const petalsInLayer = 5 + layer; // 5, 6, 7 pétalos por corona
+                    const petalsInLayer = 5 + layer;
                     const layerRadius = (0.30 + layer * 0.25) * scale;
-                    const uSteps = 22;
-                    const vSteps = 22;
+                    const uSteps = 26;
+                    const vSteps = 26;
 
                     for (let p = 0; p < petalsInLayer; p++) {
                         const baseAngle = (p / petalsInLayer) * Math.PI * 2 + layer * 0.65;
 
                         for (let iu = 0; iu <= uSteps; iu++) {
-                            const u = iu / uSteps; // 0 (base interna) -> 1 (borde rizado externo)
+                            const u = iu / uSteps;
                             for (let iv = 0; iv <= vSteps; iv++) {
-                                const v = (iv / vSteps) * 2 - 1; // -1 -> 1
+                                const v = (iv / vSteps) * 2 - 1;
 
-                                // Forma acorazonada/abanico con ligera separación entre pétalos
                                 const fanSpread = Math.sin(u * Math.PI * 0.8 + 0.16) * (0.72 + layer * 0.05);
                                 const phi = baseAngle + v * fanSpread * 0.54;
 
-                                // Ondulación realista (ruffles) intensificada hacia el borde del pétalo
-                                const ruffleWave = Math.sin(v * Math.PI * 3.0 + layer * 1.3 + p) * 0.055 * Math.pow(u, 1.4) * scale;
-                                // Venas radiales sutiles dentro del pétalo
-                                const veinGroove = Math.cos(v * Math.PI * 6.0) * 0.015 * u * scale;
+                                const ruffleWave = Math.sin(v * Math.PI * 3.0 + layer * 1.3 + p) * 0.058 * Math.pow(u, 1.4) * scale;
+                                const veinGroove = Math.cos(v * Math.PI * 6.0) * 0.016 * u * scale;
 
                                 const r = (0.06 + u * layerRadius * 1.32);
-                                // Curvatura en copa: pétalos internos más erguidos, externos más abiertos
                                 const cupHeight = Math.sin(u * Math.PI * 0.68) * (0.45 - layer * 0.075) * scale;
                                 const curlDown = -Math.pow(Math.max(0, u - 0.72), 2) * 0.34 * scale;
                                 const h = cupHeight + curlDown + ruffleWave + veinGroove - Math.pow(v, 2) * 0.045 * scale;
@@ -485,7 +423,6 @@
                                 let ly = h;
                                 let lz = Math.sin(phi) * r;
 
-                                // Normal perturbada por las venas y el rizado para relieve 3D nítido
                                 const dVein = -Math.sin(v * Math.PI * 6.0) * 0.18;
                                 let nx = Math.cos(phi) * (0.42 + u * 0.38) - Math.sin(phi) * dVein;
                                 let ny = 0.84 - u * 0.28;
@@ -496,19 +433,16 @@
                                 [lx, ly, lz] = rotateVec(lx, ly, lz, tiltX, tiltY, tiltZ);
                                 [nx, ny, nz] = rotateVec(nx, ny, nz, tiltX, tiltY, tiltZ);
 
-                                // Gradiente radial dentro de cada pétalo
                                 let mat = 'peonyMid';
                                 if (u < 0.34) mat = invertTone ? 'peonyMid' : 'peonyBase';
                                 else if (u > 0.78 || Math.abs(v) > 0.88) mat = 'peonyRim';
                                 else mat = invertTone ? 'peonyRim' : 'peonyMid';
 
-                                // Oclusión ambiental profunda en la base de los pétalos internos
                                 const ao = 0.42 + 0.58 * Math.min(1, u * 1.25 + layer * 0.12);
 
-                                // Caracteres estructurales en los bordes rizados y venas centrales
                                 let ch = null;
                                 if (iu === uSteps) ch = '~';
-                                else if (Math.abs(v) < 0.06 && u > 0.25 && u < 0.85) ch = '|';
+                                else if (Math.abs(v) < 0.06 && u > 0.22 && u < 0.88) ch = '|';
 
                                 bouquetPoints.push({
                                     x: cx + lx, y: cy + ly, z: cz + lz,
@@ -520,30 +454,30 @@
                     }
                 }
 
-                // Pistilo central y corona de 36 estambres con anteras doradas luminosas
-                for (let pStep = 0; pStep <= 8; pStep++) {
-                    const pf = pStep / 8;
-                    let px = 0, py = (0.04 + pf * 0.28) * scale, pz = 0;
+                for (let pStep = 0; pStep <= 9; pStep++) {
+                    const pf = pStep / 9;
+                    let px = 0, py = (0.04 + pf * 0.30) * scale, pz = 0;
                     [px, py, pz] = rotateVec(px, py, pz, tiltX, tiltY, tiltZ);
                     bouquetPoints.push({
                         x: cx + px, y: cy + py, z: cz + pz,
                         nx: 0, ny: 1, nz: 0,
-                        mat: 'stamenGold', ao: 1.0, ch: pf > 0.75 ? '❀' : '|'
+                        mat: 'stamenGold', ao: 1.05, ch: pf > 0.72 ? '❀' : '|'
                     });
                 }
 
-                const stamenCount = 36;
+                const stamenCount = 42;
                 for (let s = 0; s < stamenCount; s++) {
                     const ang = (s / stamenCount) * Math.PI * 2 + (s % 5) * 0.14;
-                    const ringOffset = (s % 3) * 0.045 * scale;
-                    const filamentSteps = 7;
+                    const isOuterRing = s % 2 === 0;
+                    const ringOffset = (isOuterRing ? 0.085 : 0.035) * scale;
+                    const filamentSteps = 8;
 
                     for (let st = 0; st <= filamentSteps; st++) {
                         const f = st / filamentSteps;
                         const arch = Math.sin(f * Math.PI * 0.5);
-                        let sx = Math.cos(ang) * (0.04 + ringOffset + arch * 0.18 * scale);
-                        let sy = (0.05 + f * 0.29) * scale;
-                        let sz = Math.sin(ang) * (0.04 + ringOffset + arch * 0.18 * scale);
+                        let sx = Math.cos(ang) * (0.04 + ringOffset + arch * (isOuterRing ? 0.20 : 0.13) * scale);
+                        let sy = (0.05 + f * (isOuterRing ? 0.27 : 0.32)) * scale;
+                        let sz = Math.sin(ang) * (0.04 + ringOffset + arch * (isOuterRing ? 0.20 : 0.13) * scale);
 
                         let snx = Math.cos(ang) * 0.45;
                         let sny = 0.88;
@@ -552,30 +486,25 @@
                         [sx, sy, sz] = rotateVec(sx, sy, sz, tiltX, tiltY, tiltZ);
                         [snx, sny, snz] = rotateVec(snx, sny, snz, tiltX, tiltY, tiltZ);
 
-                        // Punta del estambre (antera) con brillo máximo
                         const isAnther = st >= filamentSteps - 1;
                         bouquetPoints.push({
                             x: cx + sx, y: cy + sy, z: cz + sz,
                             nx: snx, ny: sny, nz: snz,
                             mat: 'stamenGold',
-                            ao: isAnther ? 1.25 : 0.85,
-                            ch: isAnther ? '*' : ':'
+                            ao: isAnther ? 1.28 : 0.85,
+                            ch: isAnther ? (isOuterRing ? '*' : '❀') : ':'
                         });
                     }
                 }
             }
 
-            /**
-             * 2. FLORES DOBLES BICOLOR (ANÉMONA / RANÚNCULO AZUL ÍNDIGO Y BLANCO HIELO)
-             * Ubicadas en la zona media-alta central igual que en la imagen de referencia
-             */
             function addBicolorAnemone(cx, cy, cz, scale, tiltX, tiltY, tiltZ) {
                 const layers = 4;
                 for (let layer = 0; layer < layers; layer++) {
-                    const petals = 7 + layer * 2;
-                    const rMax = (0.20 + layer * 0.13) * scale;
-                    const uSteps = 14;
-                    const vSteps = 12;
+                    const petals = 8 + layer * 2;
+                    const rMax = (0.21 + layer * 0.14) * scale;
+                    const uSteps = 18;
+                    const vSteps = 16;
 
                     for (let p = 0; p < petals; p++) {
                         const baseAng = (p / petals) * Math.PI * 2 + layer * 0.48;
@@ -583,68 +512,75 @@
                             const u = iu / uSteps;
                             for (let iv = 0; iv <= vSteps; iv++) {
                                 const v = (iv / vSteps) * 2 - 1;
-                                const width = Math.sin(u * Math.PI * 0.85 + 0.1) * 0.62;
-                                const phi = baseAng + v * width * 0.52;
+                                const width = Math.sin(u * Math.PI * 0.86 + 0.12) * 0.66;
+                                const phi = baseAng + v * width * 0.54;
                                 const r = 0.04 + u * rMax;
-                                const lift = Math.sin(u * Math.PI * 0.6) * (0.28 - layer * 0.04) * scale;
+                                const cupLift = Math.sin(u * Math.PI * 0.65) * (0.31 - layer * 0.042) * scale;
+                                const petalArch = (1 - v * v) * Math.sin(u * Math.PI) * 0.042 * scale;
+                                const ruffle = Math.sin(v * Math.PI * 2.0) * 0.015 * u * scale;
 
                                 let lx = Math.cos(phi) * r;
-                                let ly = lift - Math.pow(v, 2) * 0.025 * scale;
+                                let ly = cupLift + petalArch + ruffle - Math.pow(v, 2) * 0.025 * scale;
                                 let lz = Math.sin(phi) * r;
 
-                                let nx = Math.cos(phi) * 0.45;
-                                let ny = 0.86 - u * 0.2;
-                                let nz = Math.sin(phi) * 0.45;
+                                let nx = Math.cos(phi) * 0.48 - Math.sin(phi) * v * 0.22;
+                                let ny = 0.86 - u * 0.22;
+                                let nz = Math.sin(phi) * 0.48 + Math.cos(phi) * v * 0.22;
+                                const nLen = Math.hypot(nx, ny, nz) || 1;
+                                nx /= nLen; ny /= nLen; nz /= nLen;
 
                                 [lx, ly, lz] = rotateVec(lx, ly, lz, tiltX, tiltY, tiltZ);
                                 [nx, ny, nz] = rotateVec(nx, ny, nz, tiltX, tiltY, tiltZ);
 
-                                // Bicolor marcado: interior índigo oscuro, bordes blanco-celeste
-                                const isTip = u > 0.66 || Math.abs(v) > 0.78;
+                                const isTip = u > 0.60 || Math.abs(v) > 0.74;
+                                const isDeepCore = u < 0.42;
                                 bouquetPoints.push({
                                     x: cx + lx, y: cy + ly, z: cz + lz,
                                     nx, ny, nz,
                                     mat: isTip ? 'anemoneTip' : 'anemoneDark',
-                                    ao: 0.5 + 0.5 * u,
-                                    ch: iu === uSteps ? ')' : null
+                                    ao: isDeepCore ? (0.38 + 0.45 * u) : (0.65 + 0.38 * u),
+                                    ch: iu === uSteps ? '~' : (Math.abs(v) < 0.07 && u > 0.2 ? '|' : null)
                                 });
                             }
                         }
                     }
                 }
 
-                // Botón central texturizado oscuro con corona dorada
-                for (let b = 0; b < 28; b++) {
-                    const a = (b / 28) * Math.PI * 2;
-                    const rad = (0.04 + (b % 3) * 0.025) * scale;
-                    let bx = Math.cos(a) * rad, by = 0.09 * scale, bz = Math.sin(a) * rad;
+                // Botón central con núcleo índigo oscuro y doble corona dorada luminosa
+                for (let b = 0; b < 44; b++) {
+                    const a = (b / 44) * Math.PI * 2;
+                    const ring = b % 3;
+                    const rad = (0.03 + ring * 0.032) * scale;
+                    const byLift = (0.12 - ring * 0.018) * scale;
+                    let bx = Math.cos(a) * rad, by = byLift, bz = Math.sin(a) * rad;
+                    let bnx = Math.cos(a) * 0.35, bny = 0.92, bnz = Math.sin(a) * 0.35;
                     [bx, by, bz] = rotateVec(bx, by, bz, tiltX, tiltY, tiltZ);
+                    [bnx, bny, bnz] = rotateVec(bnx, bny, bnz, tiltX, tiltY, tiltZ);
+
+                    const isGoldCrown = ring >= 1;
                     bouquetPoints.push({
                         x: cx + bx, y: cy + by, z: cz + bz,
-                        nx: 0, ny: 1, nz: 0,
-                        mat: b % 2 === 0 ? 'stamenGold' : 'anemoneDark',
-                        ao: 0.9, ch: '#'
+                        nx: bnx, ny: bny, nz: bnz,
+                        mat: isGoldCrown ? 'stamenGold' : 'anemoneDark',
+                        ao: isGoldCrown ? 1.18 : 0.62,
+                        ch: isGoldCrown ? '*' : '#'
                     });
                 }
             }
 
-            /**
-             * 3. CARDO AZUL / ERYNGIUM DE ALTA TEXTURA
-             * Cabezuela ovoide densa con escamas/espinas radiales y collar estrellado de brácteas
-             */
             function addDetailedBlueThistle(cx, cy, cz, scale, tiltX, tiltZ) {
-                const rings = 22;
-                const segs = 28;
+                const rings = 26;
+                const segs = 32;
                 for (let ir = 0; ir <= rings; ir++) {
                     const v = ir / rings;
                     const phi = v * Math.PI;
-                    const rProfile = Math.sin(phi) * 0.23 * scale;
-                    const y = -Math.cos(phi) * 0.32 * scale;
+                    const rProfile = Math.sin(phi) * 0.24 * scale;
+                    const y = -Math.cos(phi) * 0.34 * scale;
 
                     for (let is = 0; is < segs; is++) {
                         const theta = (is / segs) * Math.PI * 2 + (ir % 2) * (Math.PI / segs);
                         const isSpike = (ir + is) % 2 === 0;
-                        const spike = isSpike ? 1.26 : 0.95;
+                        const spike = isSpike ? 1.32 : 0.94;
 
                         let lx = Math.cos(theta) * rProfile * spike;
                         let ly = y;
@@ -661,77 +597,99 @@
                             x: cx + lx, y: cy + ly, z: cz + lz,
                             nx, ny, nz,
                             mat: 'thistle',
-                            ao: isSpike ? 1.05 : 0.68,
+                            ao: isSpike ? 1.12 : 0.64,
                             ch: isSpike ? '*' : '#'
                         });
                     }
                 }
 
-                // Collar estrellado de 10 brácteas puntiagudas en la base del cardo
-                const bracts = 10;
+                const bracts = 12;
                 for (let b = 0; b < bracts; b++) {
                     const ang = (b / bracts) * Math.PI * 2;
-                    for (let st = 0; st <= 10; st++) {
-                        const f = st / 10;
-                        const w = (1 - f) * 0.045 * scale;
-                        for (let side = -1; side <= 1; side++) {
-                            let bx = Math.cos(ang) * (0.14 + f * 0.36) * scale - Math.sin(ang) * side * w;
-                            let by = (-0.22 - f * 0.07 + Math.sin(f * Math.PI) * 0.05) * scale;
-                            let bz = Math.sin(ang) * (0.14 + f * 0.36) * scale + Math.cos(ang) * side * w;
+                    for (let st = 0; st <= 12; st++) {
+                        const f = st / 12;
+                        const w = (1 - f) * 0.052 * scale;
+                        for (let side = -2; side <= 2; side++) {
+                            const sNorm = side / 2;
+                            let bx = Math.cos(ang) * (0.14 + f * 0.39) * scale - Math.sin(ang) * sNorm * w;
+                            let by = (-0.22 - f * 0.07 + Math.sin(f * Math.PI) * 0.055) * scale;
+                            let bz = Math.sin(ang) * (0.14 + f * 0.39) * scale + Math.cos(ang) * sNorm * w;
 
                             [bx, by, bz] = rotateVec(bx, by, bz, tiltX, 0, tiltZ);
                             bouquetPoints.push({
                                 x: cx + bx, y: cy + by, z: cz + bz,
                                 nx: Math.cos(ang) * 0.45, ny: 0.78, nz: Math.sin(ang) * 0.45,
-                                mat: f > 0.65 ? 'thistle' : 'leafDark',
-                                ao: 0.85,
-                                ch: st === 10 ? '^' : null
+                                mat: f > 0.62 ? 'thistle' : 'leafDark',
+                                ao: 0.88,
+                                ch: st === 12 ? '^' : (side === 0 ? '|' : null)
                             });
                         }
                     }
                 }
             }
 
-            /**
-             * 4. ESPIGAS LIGERAS DE DELPHINIUM Y RAMITAS AÉREAS SILVESTRES
-             */
             function addDetailedWildSprig(cx, cy, cz, scale, tiltX, tiltZ, isHighAiry, isDelphinium = false) {
-                const subFlorets = isDelphinium ? 5 : (isHighAiry ? 5 : 4);
+                const subFlorets = isDelphinium ? 6 : 5;
                 for (let f = 0; f < subFlorets; f++) {
                     const t = f / Math.max(1, subFlorets - 1);
-                    const fy = cy + (t - 0.35) * (isDelphinium ? 0.96 : 0.80) * scale;
-                    const spreadRadius = isDelphinium ? 0.13 : 0.25;
+                    const fy = cy + (t - 0.35) * (isDelphinium ? 1.02 : 0.84) * scale;
+                    const spreadRadius = isDelphinium ? 0.14 : 0.25;
                     const fx = cx + Math.cos(f * 2.35) * spreadRadius * scale;
                     const fz = cz + Math.sin(f * 2.35) * spreadRadius * scale;
 
-                    // Pequeño centro claro de cada florecilla
+                    // Pequeño cáliz/sépalo verde en la base de cada florecilla
+                    for (let sep = 0; sep < 5; sep++) {
+                        const sAng = (sep / 5) * Math.PI * 2 + f * 0.3;
+                        let sx = Math.cos(sAng) * 0.065 * scale;
+                        let sy = -0.022 * scale;
+                        let sz = Math.sin(sAng) * 0.065 * scale;
+                        [sx, sy, sz] = rotateVec(sx, sy, sz, tiltX, 0, tiltZ);
+                        bouquetPoints.push({
+                            x: fx + sx, y: fy + sy, z: fz + sz,
+                            nx: Math.cos(sAng) * 0.4, ny: -0.6, nz: Math.sin(sAng) * 0.4,
+                            mat: 'leafDark', ao: 0.78, ch: '^'
+                        });
+                    }
+
+                    // Centro luminoso definido con corona
                     bouquetPoints.push({
-                        x: fx, y: fy + 0.03 * scale, z: fz,
+                        x: fx, y: fy + 0.042 * scale, z: fz,
                         nx: 0, ny: 1, nz: 0.2,
-                        mat: 'whiteFlower', ao: 1.1, ch: '•'
+                        mat: 'stamenGold', ao: 1.22, ch: '❀'
                     });
+                    for (let c = 0; c < 6; c++) {
+                        const cAng = (c / 6) * Math.PI * 2;
+                        bouquetPoints.push({
+                            x: fx + Math.cos(cAng) * 0.032 * scale,
+                            y: fy + 0.032 * scale,
+                            z: fz + Math.sin(cAng) * 0.032 * scale,
+                            nx: Math.cos(cAng) * 0.3, ny: 0.95, nz: Math.sin(cAng) * 0.3,
+                            mat: 'whiteFlower', ao: 1.15, ch: '•'
+                        });
+                    }
 
                     const petals = 5;
                     for (let p = 0; p < petals; p++) {
                         const ang = (p / petals) * Math.PI * 2 + f * 0.45;
-                        for (let rStep = 1; rStep <= 7; rStep++) {
-                            const rf = rStep / 7;
-                            const spread = rf * 0.21 * scale;
-                            for (let w = -2; w <= 2; w++) {
-                                const sideAng = ang + (w / 2) * 0.26 * Math.sin(rf * Math.PI);
+                        for (let rStep = 1; rStep <= 10; rStep++) {
+                            const rf = rStep / 10;
+                            const spread = (0.03 + rf * 0.22) * scale;
+                            for (let w = -3; w <= 3; w++) {
+                                const wNorm = w / 3;
+                                const sideAng = ang + wNorm * 0.34 * Math.sin(rf * Math.PI * 0.92 + 0.15);
                                 let lx = Math.cos(sideAng) * spread;
-                                let ly = Math.sin(rf * Math.PI) * 0.055 * scale;
+                                let ly = (Math.sin(rf * Math.PI) * 0.062 - wNorm * wNorm * 0.015) * scale;
                                 let lz = Math.sin(sideAng) * spread;
 
                                 [lx, ly, lz] = rotateVec(lx, ly, lz, tiltX, 0, tiltZ);
                                 bouquetPoints.push({
                                     x: fx + lx, y: fy + ly, z: fz + lz,
-                                    nx: Math.cos(sideAng) * 0.42,
+                                    nx: Math.cos(sideAng) * 0.42 - Math.sin(sideAng) * wNorm * 0.2,
                                     ny: 0.88,
-                                    nz: Math.sin(sideAng) * 0.42,
-                                    mat: (rf > 0.65 && isHighAiry) ? 'whiteFlower' : 'wildBlue',
-                                    ao: 0.72 + 0.28 * rf,
-                                    ch: null
+                                    nz: Math.sin(sideAng) * 0.42 + Math.cos(sideAng) * wNorm * 0.2,
+                                    mat: (rf > 0.66 && isHighAiry) ? 'whiteFlower' : 'wildBlue',
+                                    ao: 0.72 + 0.32 * rf,
+                                    ch: rStep === 10 ? '~' : null
                                 });
                             }
                         }
@@ -739,9 +697,6 @@
                 }
             }
 
-            /**
-             * 5. MARGARITAS SILVESTRES BLANCAS CON CENTRO DORADO CÁLIDO
-             */
             function addDetailedWhiteDaisies(cx, cy, cz, scale, tiltX, tiltZ) {
                 const offsets = [
                     { dx: -0.24, dy: -0.03, dz: 0.03 },
@@ -754,36 +709,66 @@
                     const by = cy + off.dy * scale;
                     const bz = cz + off.dz * scale;
 
-                    // Botón central dorado
-                    for (let c = 0; c < 14; c++) {
-                        const a = (c / 14) * Math.PI * 2;
-                        const rad = (c % 2 === 0 ? 0.045 : 0.02) * scale;
-                        bouquetPoints.push({
-                            x: bx + Math.cos(a) * rad,
-                            y: by + 0.035 * scale,
-                            z: bz + Math.sin(a) * rad,
-                            nx: 0, ny: 0.92, nz: 0.38,
-                            mat: 'stamenGold', ao: 1.05, ch: '*'
-                        });
+                    // Botón central dorado en semiesfera con múltiples puntos
+                    const domeRings = 4;
+                    for (let dr = 0; dr <= domeRings; dr++) {
+                        const rf = dr / domeRings;
+                        const phi = rf * (Math.PI * 0.48);
+                        const ringR = Math.sin(phi) * 0.058 * scale;
+                        const domeY = Math.cos(phi) * 0.048 * scale;
+                        const dots = Math.max(1, dr * 7);
+
+                        for (let c = 0; c < dots; c++) {
+                            const a = (c / dots) * Math.PI * 2 + dr * 0.4;
+                            let dx = Math.cos(a) * ringR;
+                            let dy = domeY;
+                            let dz = Math.sin(a) * ringR;
+                            let dnx = Math.cos(a) * Math.sin(phi);
+                            let dny = Math.cos(phi);
+                            let dnz = Math.sin(a) * Math.sin(phi);
+
+                            [dx, dy, dz] = rotateVec(dx, dy, dz, tiltX, 0, tiltZ);
+                            [dnx, dny, dnz] = rotateVec(dnx, dny, dnz, tiltX, 0, tiltZ);
+
+                            bouquetPoints.push({
+                                x: bx + dx, y: by + dy, z: bz + dz,
+                                nx: dnx, ny: dny, nz: dnz,
+                                mat: 'stamenGold', ao: 1.15 - rf * 0.15, ch: dr === 0 ? '❀' : '*'
+                            });
+                        }
                     }
 
-                    // 12 pétalos blancos bien definidos
-                    const petals = 12;
+                    // 14 pétalos blancos con anchura y curvatura 3D en domo
+                    const petals = 14;
                     for (let p = 0; p < petals; p++) {
                         const ang = (p / petals) * Math.PI * 2;
-                        for (let r = 1; r <= 7; r++) {
-                            const rf = r / 7;
-                            for (let w = -1; w <= 1; w++) {
-                                const pAng = ang + w * 0.08 * Math.sin(rf * Math.PI);
-                                let lx = Math.cos(pAng) * (0.05 + rf * 0.16) * scale;
-                                let ly = (0.025 - rf * 0.03) * scale;
-                                let lz = Math.sin(pAng) * (0.05 + rf * 0.16) * scale;
+                        for (let r = 1; r <= 10; r++) {
+                            const rf = r / 10;
+                            const dist = (0.052 + rf * 0.175) * scale;
+                            const domeCurve = (Math.sin(rf * Math.PI * 0.85) * 0.032 - rf * rf * 0.036) * scale;
+
+                            for (let w = -2; w <= 2; w++) {
+                                const wNorm = w / 2;
+                                const pAng = ang + wNorm * 0.135 * Math.sin(rf * Math.PI * 0.9 + 0.18);
+                                let lx = Math.cos(pAng) * dist;
+                                let ly = (0.022 + domeCurve - wNorm * wNorm * 0.008 * scale);
+                                let lz = Math.sin(pAng) * dist;
+
+                                let nx = Math.cos(pAng) * 0.34 - Math.sin(pAng) * wNorm * 0.22;
+                                let ny = 0.88 - rf * 0.2;
+                                let nz = Math.sin(pAng) * 0.34 + Math.cos(pAng) * wNorm * 0.22;
+                                const nLen = Math.hypot(nx, ny, nz) || 1;
+                                nx /= nLen; ny /= nLen; nz /= nLen;
+
                                 [lx, ly, lz] = rotateVec(lx, ly, lz, tiltX, 0, tiltZ);
+                                [nx, ny, nz] = rotateVec(nx, ny, nz, tiltX, 0, tiltZ);
 
                                 bouquetPoints.push({
                                     x: bx + lx, y: by + ly, z: bz + lz,
-                                    nx: Math.cos(pAng) * 0.3, ny: 0.88, nz: Math.sin(pAng) * 0.38,
-                                    mat: 'whiteFlower', ao: 0.8 + 0.2 * rf, ch: null
+                                    nx, ny, nz,
+                                    mat: 'whiteFlower',
+                                    ao: 0.78 + 0.26 * rf,
+                                    ch: r === 10 ? ')' : (Math.abs(w) === 2 ? ':' : null)
                                 });
                             }
                         }
@@ -791,12 +776,8 @@
                 });
             }
 
-            /**
-             * 6. RAMAS DE EUCALIPTO PLATEADO Y HOJAS LANCEOLADAS CON NERVADURAS
-             */
             function addEucalyptusBranch(bx, by, bz, scale, rotX, rotY, rotZ) {
                 const pairs = 8;
-                // Tallito fino central
                 for (let s = 0; s <= 18; s++) {
                     const sf = s / 18;
                     let sx = 0, sy = sf * 1.48 * scale, sz = 0;
@@ -838,7 +819,6 @@
                 const vSteps = 16;
                 for (let iu = 0; iu <= uSteps; iu++) {
                     const u = iu / uSteps;
-                    // Forma lanceolada/ovada natural con punta afilada
                     const width = Math.sin(Math.pow(u, 0.75) * Math.PI) * 0.46 * scale;
                     const length = u * 1.48 * scale;
                     const droop = -Math.pow(u, 1.75) * 0.42 * scale;
@@ -860,7 +840,6 @@
                         [lx, ly, lz] = rotateVec(lx, ly, lz, rotX, rotY, rotZ);
                         [nx, ny, nz] = rotateVec(nx, ny, nz, rotX, rotY, rotZ);
 
-                        // Nervadura central + venas laterales en espiga
                         const isMidrib = Math.abs(v) < 0.09;
                         const lateralPattern = Math.abs(((u * 6 - Math.abs(v) * 1.8) % 1) - 0.5);
                         const isLateralVein = lateralPattern < 0.09 && Math.abs(v) < 0.78 && u > 0.1 && u < 0.9;
@@ -881,16 +860,12 @@
                 }
             }
 
-            /**
-             * 7. HAZ LIMPIO DE TALLOS INDIVIDUALES SEPARADOS Y CUERDA DE YUTE TRENZADA
-             */
             function addStemBundle(topX, topY, topZ, bottomX, bottomY, bottomZ, thickness = 0.038) {
                 const steps = 54;
                 const radialSteps = 8;
 
                 for (let i = 0; i <= steps; i++) {
                     const t = i / steps;
-                    // Curvatura natural que reúne los tallos en el cuello (t ≈ 0.56) y los abre en abanico abajo
                     const neckCurve = Math.sin(t * Math.PI);
                     const px = topX * (1 - t) + bottomX * t - topX * 0.52 * neckCurve;
                     const py = topY * (1 - t) + bottomY * t;
@@ -942,77 +917,77 @@
                 }
             }
 
-            // === ENSAMBLAJE BOTÁNICO AIREADO Y ESTILIZADO (MENOS DENSIDAD, MÁXIMA CLARIDAD) ===
-
-            // A) 3 Peonías / Hibiscos Azules Grandes con amplia separación angular y de altura
             const mainPeonies = [
                 { x: -0.18, y: 0.68, z: 0.68,  scale: 1.16, tx: 0.66,  ty: -0.12, tz: 0.14,  inv: false },
                 { x: 0.88,  y: 0.36, z: 0.44,  scale: 1.08, tx: 0.62,  ty: 0.36,  tz: -0.44, inv: false },
-                { x: -1.04, y: 0.32, z: 0.12,  scale: 1.05, tx: 0.54,  ty: -0.52, tz: 0.64,  inv: true  }
+                { x: -1.04, y: 0.32, z: 0.12,  scale: 1.05, tx: 0.54,  ty: -0.52, tz: 0.64,  inv: true  },
+                { x: 0.42,  y: 0.62, z: -0.78, scale: 1.14, tx: -0.64, ty: 0.26,  tz: -0.26, inv: false },
+                { x: -0.68, y: 0.44, z: -0.68, scale: 1.08, tx: -0.58, ty: -0.34, tz: 0.48,  inv: true  }
             ];
             mainPeonies.forEach(f => {
                 addDetailedBluePeony(f.x, f.y, f.z, f.scale, f.tx, f.ty, f.tz, f.inv);
                 addStemBundle(f.x * 0.62, f.y - 0.25, f.z * 0.62, -f.x * 0.42, -2.42, -f.z * 0.42, 0.044);
             });
 
-            // B) 2 Anémonas Bicolor (índigo profundo + puntas blanco hielo) en planos intermedios
             const anemones = [
                 { x: 0.36,  y: 1.12, z: 0.32,  scale: 0.94, tx: 0.38,  ty: 0.22,  tz: -0.24 },
-                { x: -0.44, y: 1.08, z: -0.34, scale: 0.92, tx: -0.38, ty: -0.18, tz: 0.24 }
+                { x: -0.44, y: 1.08, z: -0.34, scale: 0.92, tx: -0.38, ty: -0.18, tz: 0.24  },
+                { x: 0.72,  y: 0.96, z: -0.52, scale: 0.92, tx: -0.42, ty: 0.34,  tz: -0.36 }
             ];
             anemones.forEach(an => {
                 addBicolorAnemone(an.x, an.y, an.z, an.scale, an.tx, an.ty, an.tz);
                 addStemBundle(an.x * 0.58, an.y - 0.35, an.z * 0.58, -an.x * 0.38, -2.40, -an.z * 0.38, 0.038);
             });
 
-            // C) 3 Cardos Azules (Eryngium) pequeños/medianos asimétricos con collar de brácteas
             const thistles = [
                 { x: 0.38,  y: 0.64, z: 0.76,  scale: 0.86, tx: 0.48,  tz: -0.18 },
-                { x: -0.76, y: 1.02, z: 0.42,  scale: 0.88, tx: 0.28,  tz: 0.42 },
-                { x: 0.72,  y: 1.08, z: -0.42, scale: 0.84, tx: -0.26, tz: -0.38 }
+                { x: -0.76, y: 1.02, z: 0.42,  scale: 0.88, tx: 0.28,  tz: 0.42  },
+                { x: 0.72,  y: 1.08, z: -0.42, scale: 0.84, tx: -0.26, tz: -0.38 },
+                { x: -0.18, y: 0.56, z: -0.84, scale: 0.86, tx: -0.50, tz: 0.14  }
             ];
             thistles.forEach(th => {
                 addDetailedBlueThistle(th.x, th.y, th.z, th.scale, th.tx, th.tz);
                 addStemBundle(th.x * 0.58, th.y - 0.30, th.z * 0.58, -th.x * 0.36, -2.38, -th.z * 0.36, 0.035);
             });
 
-            // D) 3 Ramitas aéreas finas de flores silvestres + 2 espigas ligeras de Delphinium arriba
             const wildSprigs = [
                 { x: -1.32, y: 1.24, z: 0.14,  scale: 1.02, tx: 0.16,  tz: 0.66,  airy: true,  delph: false },
                 { x: 1.34,  y: 1.20, z: 0.10,  scale: 1.02, tx: 0.14,  tz: -0.66, airy: true,  delph: false },
                 { x: 0.04,  y: 1.46, z: -0.62, scale: 0.98, tx: -0.28, tz: 0.04,  airy: true,  delph: false },
                 { x: -0.28, y: 1.66, z: 0.12,  scale: 1.06, tx: 0.08,  tz: 0.16,  airy: false, delph: true  },
-                { x: 0.52,  y: 1.62, z: -0.14, scale: 1.04, tx: -0.06, tz: -0.24, airy: false, delph: true  }
+                { x: 0.52,  y: 1.62, z: -0.14, scale: 1.04, tx: -0.06, tz: -0.24, airy: false, delph: true  },
+                { x: 0.88,  y: 1.38, z: -0.56, scale: 1.00, tx: -0.24, tz: -0.46, airy: true,  delph: false }
             ];
             wildSprigs.forEach(sp => {
                 addDetailedWildSprig(sp.x, sp.y, sp.z, sp.scale, sp.tx, sp.tz, sp.airy, sp.delph);
                 addStemBundle(sp.x * 0.50, sp.y - 0.58, sp.z * 0.50, -sp.x * 0.32, -2.36, -sp.z * 0.32, 0.032);
             });
 
-            // E) 2 Grupos pequeños de margaritas blancas con centro dorado en la parte baja
             addDetailedWhiteDaisies(0.28, 0.10, 0.78, 0.90, 0.76, -0.16);
             addDetailedWhiteDaisies(-0.56, 0.08, 0.64, 0.84, 0.72, 0.26);
+            addDetailedWhiteDaisies(-0.14, 0.08, -0.78, 0.88, -0.74, 0.16);
             addStemBundle(0.18, -0.05, 0.50, -0.24, -2.36, -0.36, 0.030);
             addStemBundle(-0.36, -0.05, 0.42, 0.28, -2.36, -0.32, 0.030);
+            addStemBundle(-0.10, -0.05, -0.50, 0.20, -2.36, 0.34, 0.030);
 
-            // F) Follaje ligero y selectivo: 3 ramitas finas de eucalipto y 4 hojas con nervaduras
             addEucalyptusBranch(-0.36, 0.96, 0.08,  1.10, 0.06,  0.22,  0.28);
             addEucalyptusBranch(0.46,  0.94, -0.16, 1.08, -0.06, -0.28, -0.32);
             addEucalyptusBranch(-0.78, 0.14, 0.46,  0.92, 0.52,  0.38,  0.72);
+            addEucalyptusBranch(0.56,  0.26, -0.64, 0.98, -0.48, -0.36, -0.56);
 
             const broadLeaves = [
-                { x: -0.26, y: -0.06, z: 0.44,  scale: 1.04, rx: 0.44,  ry: -0.25, rz: 0.30 },
+                { x: -0.26, y: -0.06, z: 0.44,  scale: 1.04, rx: 0.44,  ry: -0.25, rz: 0.30  },
                 { x: 0.48,  y: -0.08, z: 0.42,  scale: 1.06, rx: 0.46,  ry: 0.36,  rz: -0.36 },
                 { x: 0.84,  y: 0.02,  z: 0.14,  scale: 1.08, rx: 0.24,  ry: 1.15,  rz: -0.26 },
-                { x: 0.04,  y: -0.06, z: -0.48, scale: 1.04, rx: -0.44, ry: 3.1,   rz: 0.14 }
+                { x: 0.04,  y: -0.06, z: -0.48, scale: 1.04, rx: -0.44, ry: 3.1,   rz: 0.14  },
+                { x: -0.58, y: -0.04, z: -0.46, scale: 1.05, rx: -0.46, ry: 2.65,  rz: 0.32  },
+                { x: 0.56,  y: -0.06, z: -0.48, scale: 1.05, rx: -0.44, ry: -2.68, rz: -0.30 }
             ];
             broadLeaves.forEach(lf => addDetailedBroadLeaf(lf.x, lf.y, lf.z, lf.scale, lf.rx, lf.ry, lf.rz));
 
-            // G) Total de 15 tallos individuales bien separados en la base + atadura de yute trenzada
             addDetailedJuteBinding(-0.96);
         }
 
-        // Partículas flotantes ambientales (polen dorado y destellos azul hielo)
         const particles = Array.from({ length: 58 }, (_, idx) => ({
             x: Math.random(),
             y: Math.random(),
@@ -1023,7 +998,6 @@
             isGold: idx % 3 === 0
         }));
 
-        // Buffers reutilizables para el renderizado ASCII
         let zBuffer = new Float32Array(0);
         let charBuffer = [];
         let colorBuffer = [];
@@ -1031,8 +1005,6 @@
         let rows = 0;
         let cellW = 8;
         let cellH = 12;
-        // Escala de encaje calculada al redimensionar: hace que el ramo completo
-        // quepa a zoom 100% en cualquier pantalla (móvil, tablet o escritorio).
         let fitScaleFactor = 0.425;
 
         function computeFitScale() {
@@ -1049,7 +1021,6 @@
             let maxCol = 0;
             let maxRow = 0;
 
-            // Se muestrea la rotación Y para usar el peor caso (el ramo rota solo).
             for (let s = 0; s < SAMPLES; s++) {
                 const ry = (s / SAMPLES) * Math.PI * 2;
                 const cosY = Math.cos(ry);
@@ -1073,7 +1044,6 @@
 
             if (maxCol === 0 || maxRow === 0) return 0.425;
 
-            // Presupuesto: 94% del ancho y 80% del alto (el resto da aire y deja sitio a la tarjeta)
             const byWidth = (cols * 0.47) / maxCol;
             const byHeight = (rows * 0.40) / maxRow;
             return Math.min(byWidth, byHeight) * 0.98;
@@ -1081,7 +1051,6 @@
 
         function resizeCanvas() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            // Medir el propio canvas evita desajustes con la barra del navegador móvil
             const width = canvas.clientWidth || window.innerWidth;
             const height = canvas.clientHeight || window.innerHeight;
 
@@ -1089,7 +1058,6 @@
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            // Grilla HD / Ultra HD con relación de aspecto corregida (~0.56) para evitar deformación
             const isMobile = width < 640;
             const baseCell = isMobile ? 7.8 : 9.4;
             const densityFactor = state.density === 1 ? 1.28 : (state.density === 2 ? 1.0 : 0.82);
@@ -1108,7 +1076,6 @@
             fitScaleFactor = computeFitScale();
         }
 
-        // Interpolación de color RGB según luminancia L en [0, 1]
         function getLitColor(paletteObj, lum) {
             let r, g, b;
             if (lum < 0.5) {
@@ -1125,8 +1092,6 @@
             return `rgb(${r | 0},${g | 0},${b | 0})`;
         }
 
-        // Caché de colores por material y nivel de luminancia: evita generar
-        // decenas de miles de strings nuevos en cada frame (presión de GC).
         const LUM_BUCKETS = 16;
         const colorCacheByTheme = {};
 
@@ -1134,7 +1099,7 @@
             const cache = {};
             for (const key in palette) {
                 const mat = palette[key];
-                if (!mat || !mat.dark) continue; // particleA / particleB son strings rgba
+                if (!mat || !mat.dark) continue;
                 const shades = new Array(LUM_BUCKETS);
                 for (let b = 0; b < LUM_BUCKETS; b++) {
                     shades[b] = getLitColor(mat, (b + 0.5) / LUM_BUCKETS);
@@ -1144,24 +1109,18 @@
             return cache;
         }
 
-        /**
-         * Bucle principal de animación y renderizado ASCII 3D con sombreado Phong dual
-         */
         let lastFrameTime = 0;
-        // Velocidad de auto-rotación en radianes por segundo (independiente de los FPS)
         const AUTO_ROTATE_SPEED = 0.45;
 
         function renderFrame(timestamp) {
             state.time = timestamp * 0.001;
 
-            // Delta de tiempo para que la animación no dependa de los Hz del monitor
             const dt = lastFrameTime ? Math.min((timestamp - lastFrameTime) / 1000, 0.1) : 1 / 60;
             lastFrameTime = timestamp;
 
             if (state.autoRotate && !state.isDragging) {
                 state.targetRotY += AUTO_ROTATE_SPEED * dt;
             }
-            // Suavizado exponencial equivalente a 0.12 / 0.14 por frame a 60 FPS
             const rotSmooth = 1 - Math.exp(-7.67 * dt);
             const zoomSmooth = 1 - Math.exp(-9.05 * dt);
             state.rotX += (state.targetRotX - state.rotX) * rotSmooth;
@@ -1171,7 +1130,6 @@
             const width = canvas.clientWidth || window.innerWidth;
             const height = canvas.clientHeight || window.innerHeight;
 
-            // Fondo azul medianoche profundo
             ctx.fillStyle = '#050a14';
             ctx.fillRect(0, 0, width, height);
 
@@ -1180,7 +1138,6 @@
             const charCount = activeChars.length;
             const colorCache = colorCacheByTheme[state.theme] || (colorCacheByTheme[state.theme] = buildColorCache(activePalette));
 
-            // Dibujar partículas flotantes de fondo
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
                 p.y += p.speedY;
@@ -1197,7 +1154,6 @@
                 ctx.fill();
             }
 
-            // Reiniciar Z-Buffer y buffers de caracteres
             zBuffer.fill(-Infinity);
             charBuffer.fill(null);
 
@@ -1208,7 +1164,6 @@
 
             const breathe = 1 + Math.sin(state.time * 1.5) * 0.009;
 
-            // Luz principal (arriba-frente-derecha) y luz de relleno fría (izquierda-atrás)
             const l1x = 0.42, l1y = 0.72, l1z = 0.55;
             const l2x = -0.65, l2y = 0.25, l2z = -0.45;
 
@@ -1220,7 +1175,6 @@
             const centerRow = rows * 0.42;
             const aspectScale = cellH / cellW;
 
-            // Proyección 3D -> Grilla ASCII HD
             for (let i = 0; i < bouquetPoints.length; i++) {
                 const pt = bouquetPoints[i];
 
@@ -1248,13 +1202,11 @@
                 if (invZ > zBuffer[idx]) {
                     zBuffer[idx] = invZ;
 
-                    // Rotar normal solo para puntos visibles (optimización 60 FPS)
                     let nx1 = pt.nx * cosY + pt.nz * sinY;
                     let nz1 = -pt.nx * sinY + pt.nz * cosY;
                     let ny2 = pt.ny * cosX - nz1 * sinX;
                     let nz2 = pt.ny * sinX + nz1 * cosX;
 
-                    // Modelo de iluminación Phong completo + Oclusión Ambiental en pliegues
                     const dot1 = nx1 * l1x + ny2 * l1y + nz2 * l1z;
                     const dot2 = nx1 * l2x + ny2 * l2y + nz2 * l2z;
                     const rim = Math.max(0, 1 - Math.abs(nz2)) * 0.22;
@@ -1263,7 +1215,6 @@
                     const rawLum = 0.16 + Math.max(0, dot1) * 0.58 + Math.max(0, dot2) * 0.18 + rim + specular;
                     const lum = Math.max(0.04, Math.min(0.99, rawLum * (pt.ao || 1.0)));
 
-                    // Usar carácter estructural botánico (venas, bordes rizados, estambres) o rampa de luminancia
                     if (pt.ch && state.charset !== 'matrix') {
                         charBuffer[idx] = pt.ch;
                     } else {
@@ -1277,7 +1228,6 @@
                 }
             }
 
-            // Dibujar caracteres en el lienzo
             const fontSize = Math.round(cellH * 1.06);
             ctx.font = `700 ${fontSize}px "Fira Code", monospace`;
             ctx.textAlign = 'center';
@@ -1291,7 +1241,6 @@
                     const ch = charBuffer[rowOffset + c];
                     if (ch !== null) {
                         const color = colorBuffer[rowOffset + c];
-                        // Solo reasignar fillStyle cuando el color cambia (misma fila)
                         if (color !== lastColor) {
                             ctx.fillStyle = color;
                             lastColor = color;
@@ -1304,11 +1253,6 @@
             requestAnimationFrame(renderFrame);
         }
 
-        /**
-         * ============================================================================
-         * EFECTO DE ESCRITURA (TYPEWRITER) PARA LA DEDICATORIA Y DESTINATARIO
-         * ============================================================================
-         */
         let typingTimer = null;
         function updateRecipientDisplay() {
             const recEl = document.getElementById('recipientOutput');
@@ -1334,11 +1278,6 @@
             }, 48);
         }
 
-        /**
-         * ============================================================================
-         * CONTROLES DE INTERACCIÓN (MOUSE, TÁCTIL Y PANEL DE PERSONALIZACIÓN)
-         * ============================================================================
-         */
         function setupInteractions() {
             const panel = document.getElementById('controlPanel');
             const topControlsBar = document.getElementById('topControlsBar');
@@ -1381,7 +1320,6 @@
             togglePanelBtn.addEventListener('click', () => setPanelOpen(!isPanelOpen));
             closePanelBtn.addEventListener('click', () => setPanelOpen(false));
 
-            // Modo Regalo: oculta controles superiores, panel y texto de ayuda para una vista limpia
             function setGiftMode(active) {
                 state.giftMode = active;
                 if (active) {
@@ -1400,7 +1338,6 @@
             giftModeBtn.addEventListener('click', () => setGiftMode(true));
             exitGiftModeBtn.addEventListener('click', () => setGiftMode(false));
 
-            // Reiniciar ángulo y zoom
             resetViewBtn.addEventListener('click', () => {
                 state.targetRotX = 0.16;
                 state.targetRotY = 0.0;
@@ -1409,14 +1346,12 @@
                 zoomLabel.textContent = '100%';
             });
 
-            // Auto-rotación
             toggleAutoRotateBtn.addEventListener('click', () => {
                 state.autoRotate = !state.autoRotate;
                 autoRotateLabel.textContent = state.autoRotate ? 'Girando' : 'Pausado';
                 toggleAutoRotateBtn.classList.toggle('border-sky-400/50', state.autoRotate);
             });
 
-            // Edición de destinatario y dedicatoria
             recipientInput.value = state.recipient;
             updateRecipientDisplay();
 
@@ -1443,7 +1378,6 @@
                 animateDedicationText(state.message || 'Flores azules eternas, con todo mi cariño 💙');
             });
 
-            // Selector de paletas
             document.querySelectorAll('.palette-btn').forEach(btn => {
                 if (btn.dataset.palette === state.theme) {
                     updateActiveButtonGroup('.palette-btn', btn);
@@ -1454,7 +1388,6 @@
                 });
             });
 
-            // Selector de caracteres ASCII
             document.querySelectorAll('.charset-btn').forEach(btn => {
                 if (btn.dataset.charset === state.charset) {
                     updateActiveButtonGroup('.charset-btn', btn);
@@ -1474,7 +1407,6 @@
                 activeBtn.classList.remove('border-white/10', 'bg-white/5', 'text-white/80');
             }
 
-            // Densidad de resolución ASCII
             const densityNames = { '1': 'Normal', '2': 'Alto', '3': 'Ultra HD' };
             densitySlider.value = state.density;
             densityLabel.textContent = densityNames[String(state.density)];
@@ -1484,14 +1416,12 @@
                 resizeCanvas();
             });
 
-            // Control de Zoom por slider
             zoomSlider.addEventListener('input', (e) => {
                 const val = parseInt(e.target.value, 10);
                 state.targetZoom = val / 100;
                 zoomLabel.textContent = `${val}%`;
             });
 
-            // Copiar enlace con parámetros personalizados (?msg=...&to=...&theme=...&chars=...)
             shareLinkBtn.addEventListener('click', () => {
                 const url = new URL(window.location.href);
                 url.searchParams.set('msg', state.message);
@@ -1523,7 +1453,6 @@
                 }, 2600);
             }
 
-            // === INTERACCIÓN 3D CON MOUSE Y PANTALLA TÁCTIL ===
             canvas.addEventListener('mousedown', (e) => {
                 state.isDragging = true;
                 state.lastPointerX = e.clientX;
@@ -1544,7 +1473,6 @@
                 state.isDragging = false;
             });
 
-            // Zoom con rueda del ratón (hasta 240% para inspeccionar pétalos y estambres)
             canvas.addEventListener('wheel', (e) => {
                 e.preventDefault();
                 const delta = e.deltaY * -0.001;
@@ -1554,7 +1482,6 @@
                 zoomLabel.textContent = `${pct}%`;
             }, { passive: false });
 
-            // Soporte táctil (1 dedo para rotar, 2 dedos pellizco para zoom)
             canvas.addEventListener('touchstart', (e) => {
                 if (e.touches.length === 1) {
                     state.isDragging = true;
@@ -1597,10 +1524,8 @@
             });
         }
 
-        // Inicialización al cargar la ventana
         window.onload = function () {
             loadStateFromURL();
-            // En pantallas pequeñas el detalle Ultra HD es muy costoso: usar "Alto"
             if (window.matchMedia && window.matchMedia('(max-width: 639px)').matches) {
                 state.density = 2;
             }
@@ -1610,13 +1535,10 @@
             animateDedicationText(state.message);
 
             window.addEventListener('resize', resizeCanvas);
-            // En móviles, la barra del navegador también cambia el alto visible
             if (window.visualViewport) {
                 window.visualViewport.addEventListener('resize', resizeCanvas);
             }
 
-            // Arrancar cuando Fira Code esté lista: así el ancho real de los glifos
-            // coincide con la rejilla desde el primer frame (sin fallback a monospace).
             const startRendering = () => requestAnimationFrame(renderFrame);
             if (document.fonts && document.fonts.ready) {
                 document.fonts.ready.then(startRendering, startRendering);
